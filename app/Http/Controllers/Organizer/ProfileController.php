@@ -75,7 +75,6 @@ class ProfileController extends Controller
 
         if ($validated['organization_type'] === 'freelancer') {
             $validated['organization_name'] = trim($validated['first_name'].' '.$validated['last_name']);
-            $validated['website'] = null;
         }
 
         return $validated;

@@ -87,8 +87,9 @@
                         @error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-6" id="websiteField">
-                        <label class="form-label text-muted small">Website</label>
-                        <input type="url" name="website" id="website" class="form-control ph-input" value="{{ old('website', $profile->website) }}">
+                        <label class="form-label text-muted small">Website / Social Link</label>
+                        <input type="url" name="website" id="website" class="form-control ph-input @error('website') is-invalid @enderror" value="{{ old('website', $profile->website) }}" placeholder="https://yourwebsite.com or a social profile link">
+                        @error('website')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-12">
                         <label class="form-label text-muted small">Location</label>
@@ -122,8 +123,6 @@
     const organizationType = document.getElementById('organizationType');
     const organizationNameField = document.getElementById('organizationNameField');
     const organizationName = document.getElementById('organizationName');
-    const websiteField = document.getElementById('websiteField');
-    const website = document.getElementById('website');
 
     let dragging = false;
     let startClientY = 0;
@@ -180,10 +179,8 @@
         const isFreelancer = organizationType.value === 'freelancer';
 
         organizationNameField.classList.toggle('d-none', isFreelancer);
-        websiteField.classList.toggle('d-none', isFreelancer);
         organizationName.disabled = isFreelancer;
         organizationName.required = !isFreelancer;
-        website.disabled = isFreelancer;
     }
 
     organizationType.addEventListener('change', toggleOrganizationFields);

@@ -86,7 +86,7 @@
                     @error('compensation_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="col-12">
+                <div class="col-6">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <button type="button" class="form-label mb-0 organizer-request-title" data-bs-toggle="modal" data-bs-target="#categoryRequestsModal">
                             Required Performer Categories
@@ -100,19 +100,32 @@
                             </button>
                         </div>
                     </div>
-                    <div class="organizer-category-list @error('category_ids') organizer-category-list-error @enderror">
-                        <div class="row row-cols-2 row-cols-md-3 g-2">
-                            @foreach($categories as $category)
-                                <div class="col">
-                                    <div class="form-check">
-                                        <input class="form-check-input event-category-checkbox" type="checkbox" name="category_ids[]" value="{{ $category->id }}" id="category-{{ $category->id }}" @checked(in_array($category->id, $selectedCategoryIds))>
-                                        <label class="form-check-label" for="category-{{ $category->id }}">{{ $category->name }}</label>
-                                    </div>
-                                </div>
-                            @endforeach
+                    <div class="organizer-category-picker" id="categoryPicker">
+                        <button type="button" class="form-select ph-input organizer-category-picker-button @error('category_ids') is-invalid @enderror" id="categoryPickerButton" aria-expanded="false">
+                            <span id="categoryPickerLabel">Select performer categories</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+
+                        <div class="organizer-category-picker-menu d-none" id="categoryPickerMenu">
+                            <div class="organizer-category-picker-search">
+                                <i class="fas fa-search"></i>
+                                <input type="search" class="form-control" id="categoryPickerSearch" placeholder="Search categories">
+                            </div>
+                            <div class="organizer-category-picker-options">
+                                @foreach($categories as $category)
+                                    <label class="organizer-category-picker-option" data-category-option>
+                                        <input class="form-check-input event-category-checkbox" type="checkbox" name="category_ids[]" value="{{ $category->id }}" @checked(in_array($category->id, $selectedCategoryIds))>
+                                        <span>{{ $category->name }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            <div class="organizer-category-picker-footer">
+                                <span class="text-muted small" id="categoryPickerCount">No categories selected</span>
+                                <button type="button" class="btn ph-btn-primary btn-sm" id="categoryPickerDone">Done</button>
+                            </div>
                         </div>
                     </div>
-                    <small class="text-muted">Select all performer categories needed for this event.</small>
+                    <small class="text-muted">You may choose one or more performer categories.</small>
                     @error('category_ids')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
@@ -309,6 +322,13 @@
 document.addEventListener('DOMContentLoaded', function () {
     const compensationType = document.getElementById('compensation_type');
     const compensationFields = document.querySelectorAll('.compensation-field');
+    const categoryPicker = document.getElementById('categoryPicker');
+    const categoryPickerButton = document.getElementById('categoryPickerButton');
+    const categoryPickerMenu = document.getElementById('categoryPickerMenu');
+    const categoryPickerLabel = document.getElementById('categoryPickerLabel');
+    const categoryPickerCount = document.getElementById('categoryPickerCount');
+    const categoryPickerDone = document.getElementById('categoryPickerDone');
+    const categoryPickerSearch = document.getElementById('categoryPickerSearch');
     const categoryCheckboxes = document.querySelectorAll('.event-category-checkbox');
     const genreOptions = document.querySelectorAll('.genre-option');
     const genreHelp = document.getElementById('genreHelp');
@@ -530,12 +550,84 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function updateCategoryPicker() {
+        const selectedNames = [];
+
+        categoryCheckboxes.forEach(function (checkbox) {
+            const categoryOption = checkbox.closest('[data-category-option]');
+            categoryOption.classList.toggle('is-selected', checkbox.checked);
+
+            if (checkbox.checked) {
+                selectedNames.push(checkbox.nextElementSibling.textContent.trim());
+            }
+        });
+
+        if (selectedNames.length === 0) {
+            categoryPickerLabel.textContent = 'Select performer categories';
+            categoryPickerCount.textContent = 'No categories selected';
+            return;
+        }
+
+        if (selectedNames.length === 1) {
+            categoryPickerLabel.textContent = selectedNames[0];
+            categoryPickerCount.textContent = '1 category selected';
+            return;
+        }
+
+        categoryPickerLabel.textContent = selectedNames.join(', ');
+        categoryPickerCount.textContent = selectedNames.length + ' categories selected';
+    }
+
+    function closeCategoryPicker() {
+        categoryPickerMenu.classList.add('d-none');
+        categoryPickerButton.setAttribute('aria-expanded', 'false');
+        categoryPickerSearch.value = '';
+        filterCategoryOptions();
+    }
+
+    function filterCategoryOptions() {
+        const searchText = categoryPickerSearch.value.toLowerCase().trim();
+
+        categoryCheckboxes.forEach(function (checkbox) {
+            const categoryOption = checkbox.closest('[data-category-option]');
+            const categoryName = categoryOption.textContent.toLowerCase();
+            const matchesSearch = categoryName.includes(searchText);
+
+            categoryOption.classList.toggle('d-none', !matchesSearch);
+        });
+    }
+
+    categoryPickerButton.addEventListener('click', function () {
+        const isClosed = categoryPickerMenu.classList.contains('d-none');
+
+        if (isClosed) {
+            categoryPickerMenu.classList.remove('d-none');
+            categoryPickerButton.setAttribute('aria-expanded', 'true');
+            return;
+        }
+
+        closeCategoryPicker();
+    });
+
+    categoryPickerDone.addEventListener('click', closeCategoryPicker);
+    categoryPickerSearch.addEventListener('input', filterCategoryOptions);
+
+    categoryCheckboxes.forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+            updateCategoryPicker();
+            showRelevantGenres();
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!categoryPicker.contains(event.target)) {
+            closeCategoryPicker();
+        }
+    });
+
     compensationType.addEventListener('change', showCompensationFields);
     eventPhotos.addEventListener('change', showSelectedPhotos);
     eventVideos.addEventListener('change', showSelectedVideos);
-    categoryCheckboxes.forEach(function (checkbox) {
-        checkbox.addEventListener('change', showRelevantGenres);
-    });
     firstPrize.addEventListener('input', checkPrizeOrder);
     secondPrize.addEventListener('input', checkPrizeOrder);
     thirdPrize.addEventListener('input', checkPrizeOrder);
@@ -571,6 +663,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     eventDate.dispatchEvent(new Event('change'));
     showCompensationFields();
+    updateCategoryPicker();
     showRelevantGenres();
 });
 </script>
