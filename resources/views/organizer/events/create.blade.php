@@ -103,7 +103,6 @@
                     <div class="organizer-category-picker" id="categoryPicker">
                         <button type="button" class="form-select ph-input organizer-category-picker-button @error('category_ids') is-invalid @enderror" id="categoryPickerButton" aria-expanded="false">
                             <span id="categoryPickerLabel">Select performer categories</span>
-                            <i class="fas fa-chevron-down"></i>
                         </button>
 
                         <div class="organizer-category-picker-menu d-none" id="categoryPickerMenu">
