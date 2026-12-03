@@ -42,7 +42,7 @@
 @else
     <div class="row g-4 organizer-events-grid">
         @foreach($events as $event)
-            <div class="col-lg-6">
+            <div class="col-lg-6 d-flex">
                 @php
                     $statusClass = 'organizer-event-status--default';
 
@@ -70,7 +70,7 @@
                         || (! $hasParticipants && ($status === 'ended' || ($status === 'open' && ! $event->hasStarted())));
                 @endphp
 
-                <article class="ph-card organizer-event-card overflow-hidden @if($hasEventMedia) h-100 @endif">
+                <article class="ph-card organizer-event-card overflow-hidden h-100 w-100">
                     @if($event->photos->count() > 1)
                         @php
                             $firstMedia = $event->photos->first();
@@ -208,9 +208,9 @@
     </div>
 </div>
 
-<script>
-
-document.addEventListener('DOMContentLoaded', function () {
+<script data-turbo-eval="always">
+document.addEventListener('organizer:page-ready', function () {
+(function () {
 
     let currentForm = null;
 
@@ -237,7 +237,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         });
 
-});
+})();
+}, { once: true });
 
 </script>
 

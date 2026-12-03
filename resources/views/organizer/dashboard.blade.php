@@ -85,8 +85,8 @@
                             @if($genreLabel)
                                 <small class="text-muted d-block">Genre: {{ $genreLabel }}</small>
                             @endif
-                            @if($performer->portfolios->count())
-                                <small class="text-primary">{{ $performer->portfolios->count() }} portfolio {{ Str::plural('item', $performer->portfolios->count()) }}</small>
+                            @if($performer->portfolios_count)
+                                <small class="text-primary">{{ $performer->portfolios_count }} portfolio {{ Str::plural('item', $performer->portfolios_count) }}</small>
                             @endif
                         </div>
                     </a>
@@ -99,25 +99,11 @@
             @endif
         </div>
 
-        <section class="mb-4">
-            <h5 class="fw-bold mb-1">Recent Activity</h5>
-            <p class="text-muted small mb-3">Your event posts and recent portfolio posts from suggested performers.</p>
-
-            <div class="portfolio-feed-stream">
-                @forelse($feedPosts as $post)
-                    @if($post['type'] === 'event')
-                        @include('partials.event-activity-post', ['event' => $post['event']])
-                    @else
-                        @include('partials.portfolio-feed-post', [
-                            'items' => $post['items'],
-                            'performer' => $post['performer']
-                        ])
-                    @endif
-                @empty
-                    <div class="org-panel text-center text-muted">No activity yet.</div>
-                @endforelse
-            </div>
-        </section>
+        <turbo-frame id="organizer-activity-feed" src="{{ route('organizer.dashboard.activity') }}" loading="lazy">
+            <section class="org-panel text-center text-muted mb-4">
+                Loading recent activity...
+            </section>
+        </turbo-frame>
     </div>
 
     <aside class="col-xl-4">

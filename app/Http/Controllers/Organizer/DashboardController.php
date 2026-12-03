@@ -19,6 +19,21 @@ class DashboardController extends Controller
         return view('organizer.dashboard', $this->getDashboardData($recommendations));
     }
 
+    public function activity(PerformerRecommendationService $recommendations): View
+    {
+        $overviewData = $this->getOverviewData();
+        $recommendationEvent = $overviewData['openEvents']->first();
+        $recommendedPerformers = collect();
+
+        if ($recommendationEvent) {
+            $recommendedPerformers = $recommendations->forEvent($recommendationEvent);
+        }
+
+        return view('organizer.dashboard.activity-feed', [
+            'feedPosts' => $this->getFeedPosts($recommendedPerformers),
+        ]);
+    }
+
     private function getDashboardData(PerformerRecommendationService $recommendations): array
     {
         $overviewData = $this->getOverviewData();
@@ -33,20 +48,18 @@ class DashboardController extends Controller
             'recentNotifications' => $this->getRecentNotifications(),
             'recommendationEvent' => $recommendationEvent,
             'recommendedPerformers' => $recommendedPerformers,
-            'feedPosts' => $this->getFeedPosts($recommendedPerformers),
         ]);
     }
 
     private function getOverviewData(): array
     {
-        Event::refreshStatuses();
-        Booking::sweepPastBookings();
-
         $events = Event::where('organizer_id', Auth::id())
+            ->with('categories:id')
             ->where('status', 'Open')
             ->whereDate('event_date', '>=', today())
             ->orderBy('event_date')
             ->orderBy('start_time')
+            ->limit(10)
             ->get();
 
         $openEvents = collect();
@@ -87,7 +100,7 @@ class DashboardController extends Controller
         $eventPosts = Event::with(['organizer.organizerProfile', 'photos'])
             ->where('organizer_id', Auth::id())
             ->latest()
-            ->take(10)
+            ->take(6)
             ->get()
             ->map(function (Event $event) {
                 return [
@@ -102,13 +115,13 @@ class DashboardController extends Controller
 
         if ($recommendedPerformerIds->isNotEmpty()) {
             $portfolioPosts = PortfolioFeed::groupItems(
-                Portfolio::with(['performerProfile.user', 'performerProfile.categories'])
+                Portfolio::with(['performerProfile.categories'])
                     ->whereIn('performer_profile_id', $recommendedPerformerIds)
                     ->latest()
-                    ->take(50)
+                    ->take(24)
                     ->get()
             )
-                ->take(10)
+                ->take(6)
                 ->map(function (Collection $items) {
                     return [
                         'type' => 'portfolio',
@@ -122,7 +135,7 @@ class DashboardController extends Controller
         return $eventPosts
             ->concat($portfolioPosts)
             ->sortByDesc('created_at')
-            ->take(10)
+            ->take(6)
             ->values();
     }
 }

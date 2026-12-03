@@ -22,7 +22,6 @@ class BookingController extends Controller
     public function create(Request $request, PerformerProfile $performer): View
     {
         $this->ensurePerformerCanBeBooked($performer);
-        Event::refreshStatuses();
 
         $events = $this->activeEvents();
         $selectedEvent = $this->getSelectedEvent($request);
@@ -35,7 +34,6 @@ class BookingController extends Controller
     public function store(Request $request, PerformerProfile $performer): RedirectResponse
     {
         $this->ensurePerformerCanBeBooked($performer);
-        Event::refreshStatuses();
 
         $event = $this->activeEvents()->firstWhere('id', $request->input('event_id'));
 
@@ -114,8 +112,6 @@ class BookingController extends Controller
     public function show(Booking $booking): View
     {
         $this->ensureBookingOwner($booking);
-        Booking::sweepPastBookings();
-        $booking->refresh();
         $booking->load('performer.performerProfile');
 
         return view('organizer.bookings.show', compact('booking'));
@@ -213,8 +209,6 @@ class BookingController extends Controller
     public function complete(Booking $booking, SignWellService $signWell): RedirectResponse
     {
         $this->ensureBookingOwner($booking);
-        Booking::sweepPastBookings();
-        $booking->refresh();
 
         if ($booking->status !== 'accepted') {
             return back()->with('warning', 'This booking is no longer active and cannot be confirmed.');

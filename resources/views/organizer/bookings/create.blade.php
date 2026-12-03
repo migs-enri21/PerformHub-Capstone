@@ -210,8 +210,9 @@
 </form>
 @endif
 
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    <script data-turbo-eval="always">
+    document.addEventListener('organizer:page-ready', function () {
+    (function () {
 
     const selector = document.getElementById('eventSelector');
     const selectedEventSummary = document.getElementById('selectedEventSummary');
@@ -371,7 +372,8 @@
     assignmentEndDate.addEventListener('change', updateHourlyOfferForAssignment);
     updateSelectedEvent();
 
-    });
+    })();
+    }, { once: true });
     </script>
 
 @endsection

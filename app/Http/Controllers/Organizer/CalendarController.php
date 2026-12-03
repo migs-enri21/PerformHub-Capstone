@@ -14,7 +14,6 @@ class CalendarController extends Controller
 {
     public function index(): View
     {
-        Event::refreshStatuses();
         $profile = $this->getProfile();
         $events = $this->getEvents();
         $googleBusyDates = $profile->googleCalendarBusyDates()->orderBy('date')->get();

@@ -1243,3 +1243,22 @@ button.organizer-edit-media-remove:hover,
     justify-content: space-between;
     padding: 0.65rem 0.75rem;
 }
+
+.organizer-page-is-loading {
+    min-height: 280px;
+    position: relative;
+}
+
+.organizer-page-loader {
+    align-items: center;
+    background: rgba(250, 249, 255, 0.94);
+    border-radius: 0.85rem;
+    color: #6541dc;
+    display: flex;
+    font-weight: 600;
+    gap: 0.7rem;
+    inset: 1rem;
+    justify-content: center;
+    position: absolute;
+    z-index: 30;
+}

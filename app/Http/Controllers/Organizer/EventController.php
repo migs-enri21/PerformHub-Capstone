@@ -32,8 +32,6 @@ class EventController extends Controller
 
     public function index(Request $request): View
     {
-        Event::refreshStatuses();
-
         $query = Event::with('photos')
             ->withCount(['applications', 'bookings'])
             ->where('organizer_id', Auth::id());
@@ -43,16 +41,6 @@ class EventController extends Controller
         $events = $query->latest()
             ->paginate(6)
             ->withQueryString();
-
-        foreach ($events as $event) {
-            if ($event->cover_photo && $event->photos->isEmpty()) {
-                $event->photos()->create([
-                    'file_path' => $event->cover_photo,
-                    'sort_order' => 0,
-                ]);
-                $event->load('photos');
-            }
-        }
 
         return view('organizer.events.index', compact('events'));
     }
@@ -102,11 +90,8 @@ class EventController extends Controller
 
     public function show(Event $event): View
     {
-        Event::refreshStatuses();
-        Booking::sweepPastBookings();
-        $event->refresh();
-
         $this->authorizeEvent($event);
+        $this->refreshEventStatus($event);
 
         $event->load(['eventType', 'categories', 'photos','applications.performer.performerProfile']);
         $bookings = Booking::where('event_id', $event->id)->get()->keyBy('performer_id');
@@ -169,14 +154,12 @@ class EventController extends Controller
     public function edit(Event $event): View
     {
         $this->authorizeEvent($event);
-        Event::refreshStatuses();
-        $event->refresh();
+        $this->refreshEventStatus($event);
 
         if (! $this->eventCanBeEdited($event)) {
             abort(403);
         }
 
-        $this->syncLegacyCoverPhoto($event);
         $event->load(['photos', 'categories']);
         $eventTypes = EventType::where('is_active', true)->orderBy('name')->get();
         $categories = Category::where('is_active', true)->orderBy('name')->get();
@@ -215,8 +198,7 @@ class EventController extends Controller
     public function update(Request $request, Event $event): RedirectResponse
     {
         $this->authorizeEvent($event);
-        Event::refreshStatuses();
-        $event->refresh();
+        $this->refreshEventStatus($event);
 
         if (! $this->eventCanBeEdited($event)) {
             return redirect()
@@ -269,8 +251,7 @@ class EventController extends Controller
     public function destroy(Event $event): RedirectResponse
     {
         $this->authorizeEvent($event);
-        Event::refreshStatuses();
-        $event->refresh();
+        $this->refreshEventStatus($event);
 
         $hasParticipants = $this->eventHasParticipants($event);
         $status = strtolower($event->status);
@@ -303,8 +284,7 @@ class EventController extends Controller
     public function destroyMedia(Event $event, EventPhoto $photo): RedirectResponse
     {
         $this->authorizeEvent($event);
-        Event::refreshStatuses();
-        $event->refresh();
+        $this->refreshEventStatus($event);
 
         if (! $this->eventCanBeEdited($event)) {
             return redirect()
@@ -342,8 +322,7 @@ class EventController extends Controller
     public function cancel(Event $event): RedirectResponse
     {
         $this->authorizeEvent($event);
-        Event::refreshStatuses();
-        $event->refresh();
+        $this->refreshEventStatus($event);
 
         if (strtolower($event->status) !== 'open') {
             return back()->with('warning', 'Only open events can be cancelled.');
@@ -412,9 +391,7 @@ class EventController extends Controller
     public function complete(Event $event): RedirectResponse
     {
         $this->authorizeEvent($event);
-        Event::refreshStatuses();
-        Booking::sweepPastBookings();
-        $event->refresh();
+        $this->refreshEventStatus($event);
 
         if (strtolower($event->status) === 'completed') {
             return back()->with('info', 'This event is already completed.');
@@ -450,6 +427,15 @@ class EventController extends Controller
         if ($event->organizer_id !== Auth::id()) {
             abort(403);
         }
+    }
+
+    private function refreshEventStatus(Event $event): void
+    {
+        if (strtolower($event->status) === 'open' && $event->hasEnded()) {
+            $event->update(['status' => 'Ended']);
+        }
+
+        $event->refresh();
     }
 
     private function eventHasParticipants(Event $event): bool

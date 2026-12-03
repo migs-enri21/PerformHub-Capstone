@@ -84,7 +84,7 @@
                     </div>
                 @else
                     <p class="text-muted small">Connect Google Calendar to show your external busy dates here.</p>
-                    <a href="{{ route('organizer.calendar.connect') }}" class="btn btn-sm ph-btn-primary">
+                    <a href="{{ route('organizer.calendar.connect') }}" class="btn btn-sm ph-btn-primary" data-turbo="false">
                         <i class="fab fa-google me-1"></i>Connect Google Calendar
                     </a>
                 @endif
@@ -128,10 +128,8 @@
         </div>
     </div>
 </div>
-@endsection
-
-@push('scripts')
-<script>
+<script data-turbo-eval="always">
+document.addEventListener('organizer:page-ready', function () {
 document.querySelectorAll('.organizer-calendar').forEach(calendar => {
     const events = JSON.parse(calendar.dataset.events || '{}');
     const googleBusyDates = JSON.parse(calendar.dataset.googleBusy || '{}');
@@ -224,6 +222,8 @@ document.querySelectorAll('.organizer-calendar').forEach(calendar => {
             viewLink.href = event.url;
             viewLink.className = 'btn btn-sm ph-btn-primary';
             viewLink.textContent = 'View Event';
+            viewLink.dataset.turboFrame = 'organizer-page-content';
+            viewLink.dataset.turboAction = 'advance';
             item.appendChild(viewLink);
 
             modalEvents.appendChild(item);
@@ -386,5 +386,6 @@ document.querySelectorAll('.organizer-calendar').forEach(calendar => {
 
     render();
 });
+}, { once: true });
 </script>
-@endpush
+@endsection

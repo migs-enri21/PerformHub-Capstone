@@ -1,5 +1,5 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const selects = document.querySelectorAll('[data-ph-select]');
+function initializePhSelect(root) {
+    const selects = root.querySelectorAll('[data-ph-select]');
 
     if (!selects.length) {
         return;
@@ -266,6 +266,11 @@ document.addEventListener('DOMContentLoaded', () => {
     window.PhSelect = { setGroups };
 
     selects.forEach((wrap) => {
+        if (wrap.dataset.phSelectReady === 'true') {
+            return;
+        }
+
+        wrap.dataset.phSelectReady = 'true';
         const toggle = wrap.querySelector('.ph-select-toggle');
         const menu = wrap.querySelector('.ph-select-menu');
         const isMultiple = wrap.dataset.multiple === '1';
@@ -307,15 +312,52 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.addEventListener('click', (event) => {
-        if (!event.target.closest('[data-ph-select]')) {
-            closeAll();
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    initializePhSelect(document);
+});
+
+document.addEventListener('turbo:frame-load', function (event) {
+    initializePhSelect(event.target);
+});
+
+document.addEventListener('click', function (event) {
+    if (event.target.closest('[data-ph-select]')) {
+        return;
+    }
+
+    document.querySelectorAll('[data-ph-select]').forEach(function (wrap) {
+        wrap.classList.remove('is-open');
+        const toggle = wrap.querySelector('.ph-select-toggle');
+        const menu = wrap.querySelector('.ph-select-menu');
+
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+
+        if (menu) {
+            menu.hidden = true;
         }
     });
+});
 
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            closeAll();
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') {
+        return;
+    }
+
+    document.querySelectorAll('[data-ph-select]').forEach(function (wrap) {
+        wrap.classList.remove('is-open');
+        const toggle = wrap.querySelector('.ph-select-toggle');
+        const menu = wrap.querySelector('.ph-select-menu');
+
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+
+        if (menu) {
+            menu.hidden = true;
         }
     });
 });

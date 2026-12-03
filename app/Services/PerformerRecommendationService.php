@@ -11,13 +11,14 @@ class PerformerRecommendationService
 {
     public function forEvent(Event $event, int $limit = 3): Collection
     {
-        $categoryIds = $event->categories()->pluck('categories.id');
+        $categoryIds = $event->categories->pluck('id');
 
         if ($categoryIds->isEmpty()) {
             return new Collection();
         }
 
-        $performers = PerformerProfile::with(['user', 'categories', 'portfolios'])
+        $performers = PerformerProfile::with(['user', 'categories'])
+            ->withCount('portfolios')
             ->whereHas('user', function ($query) {
                 $query->where('is_active', true)
                     ->where('is_verified', true)
@@ -28,6 +29,7 @@ class PerformerRecommendationService
                 $query->whereIn('categories.id', $categoryIds);
             })
             ->orderBy('stage_name')
+            ->limit(30)
             ->get();
 
         $preferredGenres = $event->preferred_genres;

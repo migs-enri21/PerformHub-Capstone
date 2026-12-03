@@ -317,8 +317,9 @@
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function () {
+<script data-turbo-eval="always">
+document.addEventListener('organizer:page-ready', function () {
+(function () {
     const compensationType = document.getElementById('compensation_type');
     const compensationFields = document.querySelectorAll('.compensation-field');
     const categoryPicker = document.getElementById('categoryPicker');
@@ -664,6 +665,7 @@ document.addEventListener('DOMContentLoaded', function () {
     showCompensationFields();
     updateCategoryPicker();
     showRelevantGenres();
-});
+})();
+}, { once: true });
 </script>
 @endsection

@@ -16,9 +16,9 @@
     </div>
 </div>
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
+<script data-turbo-eval="always">
+document.addEventListener('organizer:page-ready', function () {
+(function () {
     const modalElement = document.getElementById('organizerConfirmModal');
     const title = document.getElementById('organizerConfirmTitle');
     const message = document.getElementById('organizerConfirmMessage');
@@ -55,6 +55,6 @@ document.addEventListener('DOMContentLoaded', function () {
             selectedForm.submit();
         }
     });
-});
+})();
+}, { once: true });
 </script>
-@endpush

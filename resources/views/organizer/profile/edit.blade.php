@@ -111,8 +111,8 @@
     </div>
 </form>
 
-@push('scripts')
-<script>
+<script data-turbo-eval="always">
+document.addEventListener('organizer:page-ready', function () {
 (function () {
     const wrap = document.getElementById('bannerReposition');
     const input = document.getElementById('bannerPositionYInput');
@@ -186,6 +186,6 @@
     organizationType.addEventListener('change', toggleOrganizationFields);
     toggleOrganizationFields();
 })();
+}, { once: true });
 </script>
-@endpush
 @endsection

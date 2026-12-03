@@ -144,11 +144,9 @@
 </div>
 
 {{ $performers->links() }}
-@endsection
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
+<script data-turbo-eval="always">
+    document.addEventListener('organizer:page-ready', function () {
+    (function () {
         const category = document.getElementById('categoryId');
         const genreSelect = document.querySelector('#performerGenreFilter [data-ph-select]');
         const genres = {{ Illuminate\Support\Js::from($genres) }};
@@ -174,6 +172,7 @@
 
         category.addEventListener('change', updateGenres);
         updateGenres();
-    });
+    })();
+    }, { once: true });
 </script>
-@endpush
+@endsection
