@@ -33,10 +33,10 @@
     @foreach($visible as $index => $photo)
         <div class="portfolio-collage-tile event-feed-collage-tile">
             @if($photo->isVideo())
-                <video muted playsinline preload="metadata"><source src="{{ $photo->fileUrl() }}"></video>
+                <video muted playsinline preload="none"><source src="{{ $photo->fileUrl() }}"></video>
                 <span class="portfolio-collage-badge"><i class="fas fa-play me-1"></i>Video</span>
             @else
-                <img src="{{ $photo->fileUrl() }}" alt="{{ $title }}" loading="lazy">
+                <img src="{{ $photo->previewUrl(700, 700) }}" alt="{{ $title }}" loading="lazy" decoding="async">
             @endif
             @if($hasMore && $index === 3)
                 <div class="portfolio-collage-more">+{{ $count - 4 }}</div>
@@ -57,9 +57,9 @@
                     @foreach($photos as $photo)
                         <div class="portfolio-lightbox-item">
                             @if($photo->isVideo())
-                                <video controls playsinline preload="metadata"><source src="{{ $photo->fileUrl() }}"></video>
+                                <video controls playsinline preload="none"><source src="{{ $photo->fileUrl() }}"></video>
                             @else
-                                <img src="{{ $photo->fileUrl() }}" alt="{{ $title }}">
+                                <img src="{{ $photo->fileUrl() }}" alt="{{ $title }}" loading="lazy" decoding="async">
                             @endif
                         </div>
                     @endforeach

@@ -14,15 +14,26 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(PerformerRecommendationService $recommendations): View
+    public function index(): View
     {
-        return view('organizer.dashboard', $this->getDashboardData($recommendations));
+        return view('organizer.dashboard', $this->getDashboardData());
+    }
+
+    public function suggestions(PerformerRecommendationService $recommendations): View
+    {
+        $recommendationEvent = $this->getNearestOpenEvent();
+        $recommendedPerformers = collect();
+
+        if ($recommendationEvent) {
+            $recommendedPerformers = $recommendations->forEvent($recommendationEvent);
+        }
+
+        return view('organizer.dashboard.suggested-performers', compact('recommendationEvent', 'recommendedPerformers'));
     }
 
     public function activity(PerformerRecommendationService $recommendations): View
     {
-        $overviewData = $this->getOverviewData();
-        $recommendationEvent = $overviewData['openEvents']->first();
+        $recommendationEvent = $this->getNearestOpenEvent();
         $recommendedPerformers = collect();
 
         if ($recommendationEvent) {
@@ -34,21 +45,33 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function getDashboardData(PerformerRecommendationService $recommendations): array
+    private function getDashboardData(): array
     {
         $overviewData = $this->getOverviewData();
-        $recommendationEvent = $overviewData['openEvents']->first();
-        $recommendedPerformers = collect();
-
-        if ($recommendationEvent) {
-            $recommendedPerformers = $recommendations->forEvent($recommendationEvent);
-        }
 
         return array_merge($overviewData, [
             'recentNotifications' => $this->getRecentNotifications(),
-            'recommendationEvent' => $recommendationEvent,
-            'recommendedPerformers' => $recommendedPerformers,
         ]);
+    }
+
+    private function getNearestOpenEvent(): ?Event
+    {
+        $events = Event::where('organizer_id', Auth::id())
+            ->with('categories:id')
+            ->where('status', 'Open')
+            ->whereDate('event_date', '>=', today())
+            ->orderBy('event_date')
+            ->orderBy('start_time')
+            ->limit(10)
+            ->get();
+
+        foreach ($events as $event) {
+            if (! $event->hasStarted()) {
+                return $event;
+            }
+        }
+
+        return null;
     }
 
     private function getOverviewData(): array

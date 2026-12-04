@@ -24,6 +24,15 @@ class EventPhoto extends Model
         return (new SupabaseStorageService)->url('organizer-files', $this->file_path);
     }
 
+    public function previewUrl(int $width = 900, int $height = 540): string
+    {
+        if ($this->isVideo() || str_starts_with($this->file_path, 'http')) {
+            return $this->fileUrl();
+        }
+
+        return (new SupabaseStorageService)->imageUrl('organizer-files', $this->file_path, $width, $height);
+    }
+
     public function isVideo(): bool
     {
         $path = strtolower($this->file_path);

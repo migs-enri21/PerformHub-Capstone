@@ -104,7 +104,7 @@
     @elseif($photoCount === 1)
         <div class="event-feed-cover">
             @if($galleryPhotos->first()->isVideo())
-                <video controls preload="metadata"><source src="{{ $galleryPhotos->first()->fileUrl() }}"></video>
+                <video controls preload="none"><source src="{{ $galleryPhotos->first()->fileUrl() }}"></video>
             @else
                 <img src="{{ $galleryPhotos->first()->fileUrl() }}" alt="{{ $event->title }}" loading="lazy">
             @endif

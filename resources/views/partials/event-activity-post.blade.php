@@ -22,10 +22,6 @@
         $photoUrl = $profile->profilePhotoUrl();
     }
 
-    if (! $photoUrl) {
-        $photoUrl = 'https://ui-avatars.com/api/?name='.urlencode($name).'&background=6346ff&color=fff&size=128';
-    }
-
     $postedDate = $event->created_at->format('F j, Y');
 
     if ($event->created_at->greaterThanOrEqualTo(now()->subWeeks(2))) {
@@ -35,7 +31,13 @@
 
 <article class="event-feed-post organizer-event-activity-post mb-3">
     <div class="event-feed-post-header">
-        <img src="{{ $photoUrl }}" alt="" class="rounded-circle event-feed-avatar" width="44" height="44">
+        @if($photoUrl)
+            <img src="{{ $photoUrl }}" alt="" class="rounded-circle event-feed-avatar" width="44" height="44" loading="lazy" decoding="async">
+        @else
+            <span class="event-feed-avatar organizer-avatar-fallback" aria-label="{{ $name }}">
+                {{ strtoupper(substr($name, 0, 1)) }}
+            </span>
+        @endif
         <div>
             <strong class="event-card-organizer">{{ $name }}</strong>
             <small class="text-muted d-block">Created a new event · {{ $postedDate }}</small>
@@ -76,7 +78,7 @@
     @elseif($event->photos->count() === 1)
         <div class="event-feed-cover">
             @if($event->photos->first()->isVideo())
-                <video controls preload="metadata"><source src="{{ $event->photos->first()->fileUrl() }}"></video>
+                <video controls preload="none"><source src="{{ $event->photos->first()->fileUrl() }}"></video>
             @else
                 <img src="{{ $event->photos->first()->fileUrl() }}" alt="{{ $event->title }}" loading="lazy">
             @endif

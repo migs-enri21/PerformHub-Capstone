@@ -99,9 +99,11 @@
             <div class="organizer-performer-card h-100">
                 <div class="d-flex align-items-start gap-3 mb-3">
                     @if($performer->profilePhotoUrl())
-                        <img src="{{ $performer->profilePhotoUrl() }}" class="performer-avatar" alt="{{ $performer->stage_name }}">
+                        <img src="{{ $performer->profilePhotoUrl() }}" class="performer-avatar" alt="{{ $performer->stage_name }}" loading="lazy" decoding="async">
                     @else
-                        <img src="https://ui-avatars.com/api/?name={{ urlencode($performer->stage_name) }}&background=6346ff&color=fff" class="performer-avatar" alt="{{ $performer->stage_name }}">
+                        <span class="performer-avatar organizer-avatar-fallback" aria-label="{{ $performer->stage_name }}">
+                            {{ strtoupper(substr($performer->stage_name, 0, 1)) }}
+                        </span>
                     @endif
 
                     <div class="flex-grow-1 min-w-0">

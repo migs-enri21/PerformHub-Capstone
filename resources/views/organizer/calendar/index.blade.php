@@ -21,6 +21,7 @@
                 class="availability-calendar organizer-calendar"
                 data-events='@json($calendarEvents)'
                 data-google-busy='@json($googleBusy)'
+                data-current-month="{{ $calendarMonth->format('Y-m') }}"
             >
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                     <div class="d-flex align-items-center gap-2">
@@ -141,12 +142,31 @@ document.querySelectorAll('.organizer-calendar').forEach(calendar => {
     const googleBusyMessage = document.getElementById('organizerCalendarGoogleBusy');
     const noScheduleMessage = document.getElementById('organizerCalendarNoSchedule');
     const today = new Date();
+    const currentMonth = calendar.dataset.currentMonth.split('-');
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     today.setHours(0, 0, 0, 0);
 
-    let viewYear = today.getFullYear();
-    let viewMonth = today.getMonth();
+    let viewYear = Number(currentMonth[0]);
+    let viewMonth = Number(currentMonth[1]) - 1;
+
+    function loadMonth(year, month) {
+        const monthValue = `${year}-${String(month + 1).padStart(2, '0')}`;
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('month', monthValue);
+
+        if (window.Turbo) {
+            window.Turbo.visit(url.toString(), {
+                action: 'advance',
+                frame: 'organizer-page-content',
+            });
+
+            return;
+        }
+
+        window.location.href = url.toString();
+    }
 
     function dateKey(year, month, day) {
         return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -380,7 +400,7 @@ document.querySelectorAll('.organizer-calendar').forEach(calendar => {
                 viewMonth = today.getMonth();
             }
 
-            render();
+            loadMonth(viewYear, viewMonth);
         });
     });
 

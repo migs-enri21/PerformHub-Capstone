@@ -59,7 +59,7 @@
 
                 @php
                     $status = strtolower($event->status);
-                    $hasParticipants = $event->applications_count > 0 || $event->bookings_count > 0;
+                    $hasParticipants = $event->applications_exists || $event->bookings_exists;
                     $hasEventMedia = $event->photos->isNotEmpty();
 
                     if (! $hasEventMedia && $event->coverPhotoUrl()) {
@@ -79,9 +79,9 @@
                         <a href="{{ route('organizer.events.show', $event) }}" class="organizer-event-media-preview" aria-label="View all media for {{ $event->title }}">
                             <div class="organizer-event-media-main">
                                 @if($firstMedia->isVideo())
-                                    <video muted preload="metadata"><source src="{{ $firstMedia->fileUrl() }}"></video>
+                                    <video muted preload="none"><source src="{{ $firstMedia->fileUrl() }}"></video>
                                 @else
-                                    <img src="{{ $firstMedia->fileUrl() }}" alt="{{ $event->title }}">
+                                    <img src="{{ $firstMedia->previewUrl() }}" alt="{{ $event->title }}" loading="lazy" decoding="async">
                                 @endif
                             </div>
                             <div class="organizer-event-media-more">
@@ -92,14 +92,14 @@
                     @elseif($event->photos->count() === 1)
                         <div class="organizer-event-cover">
                             @if($event->photos->first()->isVideo())
-                                <video controls preload="metadata"><source src="{{ $event->photos->first()->fileUrl() }}"></video>
+                                <video controls preload="none"><source src="{{ $event->photos->first()->fileUrl() }}"></video>
                             @else
-                                <img src="{{ $event->photos->first()->fileUrl() }}" alt="{{ $event->title }}">
+                                <img src="{{ $event->photos->first()->previewUrl() }}" alt="{{ $event->title }}" loading="lazy" decoding="async">
                             @endif
                         </div>
                     @elseif($event->coverPhotoUrl())
                         <div class="organizer-event-cover">
-                            <img src="{{ $event->coverPhotoUrl() }}" alt="{{ $event->title }}">
+                            <img src="{{ $event->coverPhotoPreviewUrl() }}" alt="{{ $event->title }}" loading="lazy" decoding="async">
                         </div>
                     @else
                         <div class="organizer-event-cover organizer-event-cover--empty">

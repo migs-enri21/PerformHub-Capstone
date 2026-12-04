@@ -181,4 +181,23 @@ class Event extends Model
 
         return (new SupabaseStorageService)->url('organizer-files', $this->cover_photo);
     }
+
+    public function coverPhotoPreviewUrl(int $width = 900, int $height = 540): ?string
+    {
+        if (!$this->cover_photo) {
+            return null;
+        }
+
+        if (str_starts_with($this->cover_photo, 'http')) {
+            return $this->cover_photo;
+        }
+
+        $path = strtolower($this->cover_photo);
+
+        if (str_ends_with($path, '.mp4') || str_ends_with($path, '.webm')) {
+            return $this->coverPhotoUrl();
+        }
+
+        return (new SupabaseStorageService)->imageUrl('organizer-files', $this->cover_photo, $width, $height);
+    }
 }

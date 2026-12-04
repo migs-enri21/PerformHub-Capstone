@@ -19,7 +19,9 @@ class PerformerSearchController extends Controller
     {
         $selectedEvent = $this->getSelectedEvent($request);
         $performers = $this->getPerformers($request, $selectedEvent);
-        $categories = Category::where('is_active', true)->get();
+        $categories = Category::where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
         $genres = Genre::where('is_active', true)->orderBy('name')->get(['name', 'category_id']);
 
         return view('organizer.performers.index', compact('performers', 'categories', 'genres', 'selectedEvent'));
@@ -56,7 +58,21 @@ class PerformerSearchController extends Controller
     private function getPerformers(Request $request, ?Event $selectedEvent)
     {
         $query = PerformerProfile::query()
-            ->with(['user', 'categories'])
+            ->select([
+                'id',
+                'user_id',
+                'stage_name',
+                'bio',
+                'genre',
+                'specialty',
+                'rate_per_hour',
+                'rate_per_day',
+                'location',
+                'city',
+                'profile_photo',
+                'is_verified_badge',
+            ])
+            ->with('categories:id,name')
             ->whereHas('user', function ($user) {
                 return $user->where('is_active', true)
                     ->where('is_verified', true)

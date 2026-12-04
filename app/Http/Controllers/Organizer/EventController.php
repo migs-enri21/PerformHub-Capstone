@@ -32,8 +32,21 @@ class EventController extends Controller
 
     public function index(Request $request): View
     {
-        $query = Event::with('photos')
-            ->withCount(['applications', 'bookings'])
+        $query = Event::select([
+                'id',
+                'organizer_id',
+                'title',
+                'description',
+                'event_date',
+                'end_date',
+                'start_time',
+                'venue',
+                'status',
+                'cover_photo',
+                'created_at',
+            ])
+            ->with('photos:id,event_id,file_path,sort_order')
+            ->withExists(['applications', 'bookings'])
             ->where('organizer_id', Auth::id());
 
         $this->applyEventFilter($query, $request->status);
@@ -93,8 +106,31 @@ class EventController extends Controller
         $this->authorizeEvent($event);
         $this->refreshEventStatus($event);
 
-        $event->load(['eventType', 'categories', 'photos','applications.performer.performerProfile']);
-        $bookings = Booking::where('event_id', $event->id)->get()->keyBy('performer_id');
+        $event->load([
+            'eventType:id,name',
+            'categories:id,name',
+            'photos:id,event_id,file_path,sort_order',
+            'applications' => function ($query) {
+                $query->select(['id', 'event_id', 'performer_id', 'status'])
+                    ->with([
+                        'performer:id,first_name,last_name,role',
+                        'performer.performerProfile:id,user_id,stage_name,profile_photo',
+                    ]);
+            },
+        ]);
+
+        $bookings = Booking::where('event_id', $event->id)
+            ->select([
+                'id',
+                'performer_id',
+                'status',
+                'budget',
+                'contract_path',
+                'signed_contract_path',
+                'cancel_requested_at',
+            ])
+            ->get()
+            ->keyBy('performer_id');
         $canCompleteEvent = false;
         $hasConfirmedBooking = false;
         $reservedBudget = 0;

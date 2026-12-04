@@ -88,7 +88,7 @@
 
                 if ($event->photos->isNotEmpty()) {
                     $firstMedia = $event->photos->first();
-                    $eventMediaUrl = $firstMedia->fileUrl();
+                    $eventMediaUrl = $firstMedia->previewUrl(240, 160);
 
                     if ($firstMedia->isVideo()) {
                         $eventMediaType = 'video';
@@ -96,7 +96,7 @@
                         $eventMediaType = 'image';
                     }
                 } elseif ($event->coverPhotoUrl()) {
-                    $eventMediaUrl = $event->coverPhotoUrl();
+                    $eventMediaUrl = $event->coverPhotoPreviewUrl(240, 160);
                     $eventMediaType = 'image';
                 }
             @endphp

@@ -85,6 +85,26 @@ class SupabaseStorageService
         return "{$url}/storage/v1/object/public/{$bucket}/{$path}";
     }
 
+    public function imageUrl(string $bucket, string $path, int $width, int $height): string
+    {
+        $url = rtrim(Config::get('services.supabase.url'), '/');
+        $encodedPath = $this->encodePath($path);
+
+        return "{$url}/storage/v1/render/image/public/{$bucket}/{$encodedPath}?width={$width}&height={$height}&resize=cover&quality=80";
+    }
+
+    private function encodePath(string $path): string
+    {
+        $pathParts = explode('/', $path);
+        $encodedParts = [];
+
+        foreach ($pathParts as $part) {
+            $encodedParts[] = rawurlencode($part);
+        }
+
+        return implode('/', $encodedParts);
+    }
+
     public function uploadContents(string $contents, string $filename, string $bucket, string $type, int $userId, string $mimeType): string
     {
         $url = rtrim(Config::get('services.supabase.url'), '/');

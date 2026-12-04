@@ -82,10 +82,10 @@
                                 <div class="col-4 col-md-3">
                                     <div class="organizer-edit-media-item">
                                         @if($photo->isVideo())
-                                            <video class="rounded w-100 organizer-event-thumb" controls><source src="{{ $photo->fileUrl() }}"></video>
+                                            <video class="rounded w-100 organizer-event-thumb" controls preload="none"><source src="{{ $photo->fileUrl() }}"></video>
                                         @else
                                             <button type="button" class="organizer-media-preview-button organizer-image-preview-trigger" data-image-url="{{ $photo->fileUrl() }}">
-                                                <img src="{{ $photo->fileUrl() }}" alt="Event photo" class="rounded w-100 organizer-event-thumb">
+                                                <img src="{{ $photo->fileUrl() }}" alt="Event photo" class="rounded w-100 organizer-event-thumb" loading="lazy" decoding="async">
                                             </button>
                                         @endif
                                         <button type="submit" form="remove-event-media-{{ $photo->id }}" class="organizer-edit-media-remove" aria-label="Remove event media">&times;</button>
@@ -95,7 +95,7 @@
                         </div>
                     @elseif($event->coverPhotoUrl())
                         <button type="button" class="organizer-media-preview-button organizer-image-preview-trigger" data-image-url="{{ $event->coverPhotoUrl() }}">
-                            <img src="{{ $event->coverPhotoUrl() }}" alt="{{ $event->title }}" class="rounded organizer-event-preview">
+                            <img src="{{ $event->coverPhotoUrl() }}" alt="{{ $event->title }}" class="rounded organizer-event-preview" loading="lazy" decoding="async">
                         </button>
                     @else
                         <p class="text-muted small mb-0">No media uploaded yet.</p>

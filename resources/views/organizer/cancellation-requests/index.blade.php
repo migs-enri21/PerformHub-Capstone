@@ -29,9 +29,11 @@
 
         <div class="org-list-item py-3">
             @if($performerProfile && $performerProfile->profilePhotoUrl())
-                <img src="{{ $performerProfile->profilePhotoUrl() }}" alt="{{ $performerName }}" class="rounded-circle" width="52" height="52">
+                <img src="{{ $performerProfile->profilePhotoUrl() }}" alt="{{ $performerName }}" class="rounded-circle" width="52" height="52" loading="lazy" decoding="async">
             @else
-                <img src="https://ui-avatars.com/api/?name={{ urlencode($performerName) }}&background=6d3df5&color=fff" alt="{{ $performerName }}" class="rounded-circle" width="52" height="52">
+                <span class="organizer-avatar-fallback organizer-avatar-fallback-md" aria-label="{{ $performerName }}">
+                    {{ strtoupper(substr($performerName, 0, 1)) }}
+                </span>
             @endif
 
             <div class="flex-grow-1">

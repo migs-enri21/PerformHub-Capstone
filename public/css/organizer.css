@@ -902,6 +902,33 @@ button.organizer-edit-media-remove:hover,
     flex-shrink: 0;
 }
 
+.organizer-avatar-fallback {
+    align-items: center;
+    background: #6d3df5;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-weight: 600;
+    justify-content: center;
+}
+
+.organizer-avatar-fallback-sm {
+    height: 48px;
+    width: 48px;
+}
+
+.organizer-avatar-fallback-md {
+    height: 52px;
+    width: 52px;
+}
+
+.event-feed-avatar.organizer-avatar-fallback,
+.portfolio-feed-avatar.organizer-avatar-fallback {
+    height: 44px;
+    width: 44px;
+}
+
 .organizer-suggested-performer-info {
     min-width: 0;
 }

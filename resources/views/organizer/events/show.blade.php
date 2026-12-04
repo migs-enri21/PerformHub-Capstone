@@ -75,17 +75,17 @@
         @elseif($event->photos->count() === 1)
             <div class="organizer-event-cover organizer-event-detail-cover">
                 @if($event->photos->first()->isVideo())
-                    <video controls preload="metadata"><source src="{{ $event->photos->first()->fileUrl() }}"></video>
+                    <video controls preload="none"><source src="{{ $event->photos->first()->fileUrl() }}"></video>
                 @else
                     <button type="button" class="organizer-media-preview-button" data-bs-toggle="modal" data-bs-target="#eventImagePreviewModal">
-                        <img src="{{ $event->photos->first()->fileUrl() }}" alt="{{ $event->title }}">
+                        <img src="{{ $event->photos->first()->fileUrl() }}" alt="{{ $event->title }}" decoding="async">
                     </button>
                 @endif
             </div>
         @elseif($event->coverPhotoUrl())
             <div class="organizer-event-cover organizer-event-detail-cover">
                 <button type="button" class="organizer-media-preview-button" data-bs-toggle="modal" data-bs-target="#eventImagePreviewModal">
-                    <img src="{{ $event->coverPhotoUrl() }}" alt="{{ $event->title }}">
+                    <img src="{{ $event->coverPhotoUrl() }}" alt="{{ $event->title }}" decoding="async">
                 </button>
             </div>
         @endif
@@ -199,7 +199,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body text-center">
-                    <img src="{{ $singleImageUrl }}" alt="{{ $event->title }}" class="img-fluid">
+                    <img src="{{ $singleImageUrl }}" alt="{{ $event->title }}" class="img-fluid" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>
@@ -273,10 +273,10 @@
                 <div class="d-flex align-items-center gap-3">
                     @if($applicantProfile)
                         <a href="{{ route('organizer.performers.show', $applicantProfile) }}">
-                            <img src="{{ $applicant->avatarUrl(96) }}" alt="{{ $applicantName }}" class="rounded-circle" width="52" height="52">
+                            <img src="{{ $applicant->avatarUrl(96) }}" alt="{{ $applicantName }}" class="rounded-circle" width="52" height="52" loading="lazy" decoding="async">
                         </a>
                     @else
-                        <img src="{{ $applicant->avatarUrl(96) }}" alt="{{ $applicantName }}" class="rounded-circle" width="52" height="52">
+                        <img src="{{ $applicant->avatarUrl(96) }}" alt="{{ $applicantName }}" class="rounded-circle" width="52" height="52" loading="lazy" decoding="async">
                     @endif
 
                     <div>

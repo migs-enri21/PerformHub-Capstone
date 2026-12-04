@@ -101,6 +101,7 @@ Route::middleware(['auth', 'role:performer'])->prefix('performer')->name('perfor
 
 Route::middleware(['auth', 'role:organizer'])->prefix('organizer')->name('organizer.')->group(function () {
     Route::get('/dashboard', [OrganizerDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/suggestions', [OrganizerDashboardController::class, 'suggestions'])->name('dashboard.suggestions');
     Route::get('/dashboard/activity', [OrganizerDashboardController::class, 'activity'])->name('dashboard.activity');
     Route::get('/profile', [OrganizerProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [OrganizerProfileController::class, 'edit'])->name('profile.edit');
