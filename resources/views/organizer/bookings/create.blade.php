@@ -22,6 +22,7 @@
 
     $selectedEventBudget = $eventDetails['budget'];
     $fromApplicationValue = 0;
+    $performerCategoryIds = $performer->categories->pluck('id')->all();
 
     if (!empty($fromApplication)) {
         $fromApplicationValue = 1;
@@ -99,6 +100,34 @@
                     $eventMediaUrl = $event->coverPhotoPreviewUrl(240, 160);
                     $eventMediaType = 'image';
                 }
+
+                $eventCategoryDetails = [];
+
+                foreach ($event->categories as $category) {
+                    if (!in_array($category->id, $performerCategoryIds, true)) {
+                        continue;
+                    }
+
+                    $performersNeeded = (int) $category->pivot->performers_needed;
+                    $reservedSlots = 0;
+
+                    foreach ($event->bookings as $booking) {
+                        if ($booking->category_id === $category->id
+                            && in_array($booking->status, ['pending', 'accepted', 'completed', 'finished'], true)) {
+                            $reservedSlots++;
+                        }
+                    }
+
+                    $remainingSlots = $performersNeeded - $reservedSlots;
+
+                    if ($remainingSlots > 0) {
+                        $eventCategoryDetails[] = [
+                            'id' => $category->id,
+                            'name' => $category->name,
+                            'remaining_slots' => $remainingSlots,
+                        ];
+                    }
+                }
             @endphp
 
             <option
@@ -124,6 +153,7 @@
                 data-compensation="{{ $compensationLabel }}"
                 data-media-url="{{ $eventMediaUrl }}"
                 data-media-type="{{ $eventMediaType }}"
+                data-categories="{{ json_encode($eventCategoryDetails) }}"
                 @selected($eventDetails['id'] == $event->id)>
 
                 {{ $event->title }} — {{ \Illuminate\Support\Carbon::parse($event->event_date)->format('M d') }}, {{ \Illuminate\Support\Carbon::parse($event->start_time)->format('g:i A') }}
@@ -164,6 +194,15 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="col-md-6 d-none" id="bookingCategoryField">
+                <label class="form-label text-muted small" for="category_id">Performer Category for This Booking</label>
+                <select name="category_id" id="category_id" class="form-select ph-input @error('category_id') is-invalid @enderror" data-selected-category="{{ old('category_id') }}" required>
+                    <option value="">Select a category</option>
+                </select>
+                <small class="text-muted" id="bookingCategoryHelp">Choose the event category this performer will fill.</small>
+                @error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
             <div class="col-12 d-none" id="assignmentSchedule">
@@ -228,6 +267,9 @@
     const assignmentSchedule = document.getElementById('assignmentSchedule');
     const assignmentStartDate = document.getElementById('assigned_start_date');
     const assignmentEndDate = document.getElementById('assigned_end_date');
+    const bookingCategoryField = document.getElementById('bookingCategoryField');
+    const bookingCategory = document.getElementById('category_id');
+    const bookingCategoryHelp = document.getElementById('bookingCategoryHelp');
 
     function updateSelectedEvent() {
 
@@ -242,6 +284,8 @@
                 contestPrizeNotice.classList.add('d-none');
                 summaryEventMedia.classList.add('d-none');
                 assignmentSchedule.classList.add('d-none');
+                bookingCategoryField.classList.add('d-none');
+                bookingCategory.innerHTML = '<option value="">Select a category</option>';
                 assignmentStartDate.value = '';
                 assignmentEndDate.value = '';
                 return;
@@ -256,6 +300,7 @@
             document.getElementById('summaryEventCompensation').textContent = selected.dataset.compensation;
             updateEventMediaPreview(selected);
             updateAssignmentSchedule(selected);
+            updateBookingCategories(selected);
 
             if (selected.dataset.compensationType === 'contest') {
                 budgetInput.value = '';
@@ -347,6 +392,39 @@
         if (!assignmentEndDate.value || assignmentEndDate.value < assignmentStartDate.value || assignmentEndDate.value > selected.dataset.endDate) {
             assignmentEndDate.value = selected.dataset.endDate;
         }
+    }
+
+    function updateBookingCategories(selected) {
+        let categories = [];
+
+        if (selected.dataset.categories) {
+            categories = JSON.parse(selected.dataset.categories);
+        }
+
+        bookingCategory.innerHTML = '<option value="">Select a category</option>';
+
+        if (categories.length === 0) {
+            bookingCategoryHelp.textContent = 'This performer does not have an available category for the selected event.';
+            bookingCategory.disabled = true;
+            bookingCategoryField.classList.remove('d-none');
+            return;
+        }
+
+        categories.forEach(function (category) {
+            const option = document.createElement('option');
+            option.value = category.id;
+            option.textContent = category.name + ' (' + category.remaining_slots + ' slot(s) available)';
+
+            if (bookingCategory.dataset.selectedCategory === String(category.id)) {
+                option.selected = true;
+            }
+
+            bookingCategory.appendChild(option);
+        });
+
+        bookingCategory.disabled = false;
+        bookingCategoryHelp.textContent = 'Choose the event category this performer will fill.';
+        bookingCategoryField.classList.remove('d-none');
     }
 
     function updateHourlyOfferForAssignment() {

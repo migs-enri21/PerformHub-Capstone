@@ -14,6 +14,7 @@ class Booking extends Model
         'organizer_id',
         'performer_id',
         'event_id',
+        'category_id',
         'event_name',
         'event_date',
         'end_date',
@@ -71,6 +72,11 @@ class Booking extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 
     public function reviews(): HasMany

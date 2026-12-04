@@ -22,6 +22,7 @@ class BookingController extends Controller
     public function create(Request $request, PerformerProfile $performer): View
     {
         $this->ensurePerformerCanBeBooked($performer);
+        $performer->load('categories:id,name');
 
         $events = $this->activeEvents();
         $selectedEvent = $this->getSelectedEvent($request);
@@ -55,6 +56,7 @@ class BookingController extends Controller
         }
 
         $validated = $this->validateBooking($request, $event);
+        $this->ensureCategoryCanBeBooked($event, $performer, (int) $validated['category_id']);
         $this->ensureAssignmentDatesAreInsideEvent($validated, $event);
         $validated = $this->bookingDetailsFromEvent($event, $validated);
 
@@ -310,7 +312,12 @@ class BookingController extends Controller
 
     private function activeEvents()
     {
-        $events = Event::with(['eventType', 'photos'])
+        $events = Event::with([
+                'eventType',
+                'photos',
+                'categories:id,name',
+                'bookings:id,event_id,category_id,status',
+            ])
             ->where('organizer_id', Auth::id())
             ->whereIn('status', ['Open', 'open'])
             ->whereDate('end_date', '>=', today())
@@ -334,6 +341,7 @@ class BookingController extends Controller
         $rules = [
             'notes' => ['nullable', 'string', 'max:1000'],
             'budget' => ['required', 'numeric', 'min:0'],
+            'category_id' => ['required', 'integer'],
             'assigned_start_date' => ['required', 'date'],
             'assigned_end_date' => ['required', 'date', 'after_or_equal:assigned_start_date'],
             'event_id' => [
@@ -349,6 +357,36 @@ class BookingController extends Controller
         }
 
         return $request->validate($rules);
+    }
+
+    private function ensureCategoryCanBeBooked(Event $event, PerformerProfile $performer, int $categoryId): void
+    {
+        $eventCategory = $event->categories->firstWhere('id', $categoryId);
+
+        if (! $eventCategory) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'category_id' => 'Choose a performer category required by the selected event.',
+            ]);
+        }
+
+        $performerHasCategory = $performer->categories->contains('id', $categoryId);
+
+        if (! $performerHasCategory) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'category_id' => 'This performer does not belong to the selected category.',
+            ]);
+        }
+
+        $reservedSlots = Booking::where('event_id', $event->id)
+            ->where('category_id', $categoryId)
+            ->whereIn('status', ['pending', 'accepted', 'completed', 'finished'])
+            ->count();
+
+        if ($reservedSlots >= $eventCategory->pivot->performers_needed) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'category_id' => 'All available slots for this performer category are already filled.',
+            ]);
+        }
     }
 
     private function ensureAssignmentDatesAreInsideEvent(array $bookingDetails, Event $event): void

@@ -86,14 +86,15 @@ class EventController extends Controller
         }
 
         $categoryIds = $validated['category_ids'];
-        unset($validated['cover_photo'], $validated['photos'], $validated['videos'], $validated['category_ids']);
+        $performerCounts = $validated['performer_counts'];
+        unset($validated['cover_photo'], $validated['photos'], $validated['videos'], $validated['category_ids'], $validated['performer_counts']);
 
         $validated['organizer_id'] = Auth::id();
         $validated['status'] = 'Open';
 
         $event = Event::create($validated);
 
-        $this->syncEventCategories($event, $categoryIds);
+        $this->syncEventCategories($event, $categoryIds, $performerCounts);
         $this->storeUploadedMedia($event, $request);
 
         return redirect()
@@ -253,7 +254,8 @@ class EventController extends Controller
         }
 
         $categoryIds = $validated['category_ids'];
-        unset($validated['cover_photo'], $validated['photos'], $validated['videos'], $validated['category_ids']);
+        $performerCounts = $validated['performer_counts'];
+        unset($validated['cover_photo'], $validated['photos'], $validated['videos'], $validated['category_ids'], $validated['performer_counts']);
 
         $event->update($validated);
 
@@ -276,7 +278,7 @@ class EventController extends Controller
             $this->syncActiveBookingsAndNotifyPerformers($event);
         }
 
-        $this->syncEventCategories($event, $categoryIds);
+        $this->syncEventCategories($event, $categoryIds, $performerCounts);
         $this->storeUploadedMedia($event, $request);
 
         return redirect()
@@ -598,6 +600,8 @@ class EventController extends Controller
             'compensation_type' => ['required', Rule::in(['fixed', 'hourly', 'contest'])],
             'category_ids' => ['required', 'array', 'min:1'],
             'category_ids.*' => [Rule::exists('categories', 'id')->where('is_active', true)],
+            'performer_counts' => ['required', 'array'],
+            'performer_counts.*' => ['required', 'integer', 'min:1', 'max:50'],
             'preferred_genres' => ['nullable', 'array'],
             'preferred_genres.*' => ['string', Rule::in($allowedGenres)],
             'title' => ['required', 'string', 'max:255'],
@@ -639,6 +643,14 @@ class EventController extends Controller
         }
 
         $validated = $request->validate($rules);
+
+        foreach ($validated['category_ids'] as $categoryId) {
+            if (! array_key_exists($categoryId, $validated['performer_counts'])) {
+                throw ValidationException::withMessages([
+                    'performer_counts' => 'Enter the number of performers needed for each selected category.',
+                ]);
+            }
+        }
 
         if ($validated['event_date'] === $validated['end_date'] && $validated['end_time'] <= $validated['start_time']) {
             throw ValidationException::withMessages([
@@ -1026,9 +1038,17 @@ class EventController extends Controller
         return $count;
     }
 
-    private function syncEventCategories(Event $event, array $categoryIds): void
+    private function syncEventCategories(Event $event, array $categoryIds, array $performerCounts): void
     {
-        $event->categories()->sync($categoryIds);
+        $categories = [];
+
+        foreach ($categoryIds as $categoryId) {
+            $categories[$categoryId] = [
+                'performers_needed' => (int) $performerCounts[$categoryId],
+            ];
+        }
+
+        $event->categories()->sync($categories);
     }
 
     private function syncLegacyCoverPhoto(Event $event): void

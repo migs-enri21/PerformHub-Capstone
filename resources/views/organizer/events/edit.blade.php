@@ -13,6 +13,21 @@
         $selectedCategoryIds = $event->categories->pluck('id')->all();
     }
 
+    $selectedPerformerCounts = old('performer_counts');
+    if ($selectedPerformerCounts === null) {
+        $selectedPerformerCounts = [];
+
+        foreach ($event->categories as $category) {
+            $performerCount = 1;
+
+            if ($category->pivot->performers_needed) {
+                $performerCount = $category->pivot->performers_needed;
+            }
+
+            $selectedPerformerCounts[$category->id] = $performerCount;
+        }
+    }
+
     $selectedPreferredGenres = old('preferred_genres');
     if ($selectedPreferredGenres === null) {
         $selectedPreferredGenres = $event->preferred_genres;
@@ -178,8 +193,15 @@
                             </div>
                             <div class="organizer-category-picker-options">
                                 @foreach($categories as $category)
+                                    @php
+                                        $performerCount = 1;
+
+                                        if (isset($selectedPerformerCounts[$category->id])) {
+                                            $performerCount = $selectedPerformerCounts[$category->id];
+                                        }
+                                    @endphp
                                     <label class="organizer-category-picker-option" data-category-option>
-                                        <input class="form-check-input event-category-checkbox" type="checkbox" name="category_ids[]" value="{{ $category->id }}" @checked(in_array($category->id, $selectedCategoryIds))>
+                                        <input class="form-check-input event-category-checkbox" type="checkbox" name="category_ids[]" value="{{ $category->id }}" data-performer-count="{{ $performerCount }}" @checked(in_array($category->id, $selectedCategoryIds))>
                                         <span>{{ $category->name }}</span>
                                     </label>
                                 @endforeach
@@ -192,6 +214,19 @@
                     </div>
                     <small class="text-muted">You may choose one or more performer categories.</small>
                     @error('category_ids')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="col-6">
+                    <div class="organizer-performer-count-heading">
+                        <label class="form-label mb-0">Performers Needed</label>
+                        <span class="organizer-performer-count-total" id="performerCountTotal">0 total</span>
+                    </div>
+                    <div class="organizer-performer-count-list" id="performerCountFields">
+                        <span class="text-muted small">Choose performer categories first.</span>
+                    </div>
+                    <small class="text-muted">Set how many performers are needed for each category.</small>
+                    @error('performer_counts')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                    @error('performer_counts.*')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="col-12">
@@ -326,6 +361,8 @@ document.addEventListener('organizer:page-ready', function () {
     const categoryPickerDone = document.getElementById('categoryPickerDone');
     const categoryPickerSearch = document.getElementById('categoryPickerSearch');
     const categoryCheckboxes = document.querySelectorAll('.event-category-checkbox');
+    const performerCountFields = document.getElementById('performerCountFields');
+    const performerCountTotal = document.getElementById('performerCountTotal');
     const genreOptions = document.querySelectorAll('.genre-option');
     const genreHelp = document.getElementById('genreHelp');
     const featureRequestModal = document.getElementById('featureRequestModal');
@@ -546,6 +583,72 @@ document.addEventListener('organizer:page-ready', function () {
         categoryPickerCount.textContent = selectedNames.length + ' categories selected';
     }
 
+    function updatePerformerCountFields() {
+        performerCountFields.innerHTML = '';
+        let selectedCount = 0;
+        let totalPerformers = 0;
+
+        categoryCheckboxes.forEach(function (checkbox) {
+            if (checkbox.checked) {
+                selectedCount++;
+
+                const row = document.createElement('div');
+                const categoryName = document.createElement('span');
+                const countGroup = document.createElement('div');
+                const neededLabel = document.createElement('span');
+                const input = document.createElement('input');
+
+                row.className = 'organizer-performer-count-row';
+                categoryName.className = 'organizer-performer-count-category';
+                categoryName.textContent = checkbox.nextElementSibling.textContent.trim();
+                countGroup.className = 'organizer-performer-count-input-group';
+                neededLabel.className = 'organizer-performer-count-label';
+                neededLabel.textContent = 'Needed';
+
+                input.type = 'number';
+                input.name = 'performer_counts[' + checkbox.value + ']';
+                input.min = '1';
+                input.max = '50';
+                input.step = '1';
+                input.className = 'form-control ph-input organizer-performer-count-input';
+                input.value = checkbox.dataset.performerCount;
+                input.setAttribute('aria-label', categoryName.textContent + ' performers needed');
+                totalPerformers += Number(input.value);
+
+                input.addEventListener('input', function () {
+                    checkbox.dataset.performerCount = input.value;
+                    updatePerformerCountTotal();
+                });
+
+                countGroup.appendChild(neededLabel);
+                countGroup.appendChild(input);
+                row.appendChild(categoryName);
+                row.appendChild(countGroup);
+                performerCountFields.appendChild(row);
+            }
+        });
+
+        if (selectedCount === 0) {
+            const help = document.createElement('span');
+            help.className = 'text-muted small';
+            help.textContent = 'Choose performer categories first.';
+            performerCountFields.appendChild(help);
+        }
+
+        performerCountTotal.textContent = totalPerformers + ' total';
+    }
+
+    function updatePerformerCountTotal() {
+        let totalPerformers = 0;
+        const countInputs = performerCountFields.querySelectorAll('.organizer-performer-count-input');
+
+        countInputs.forEach(function (input) {
+            totalPerformers += Number(input.value);
+        });
+
+        performerCountTotal.textContent = totalPerformers + ' total';
+    }
+
     function filterCategoryOptions() {
         const searchText = categoryPickerSearch.value.toLowerCase().trim();
 
@@ -583,6 +686,7 @@ document.addEventListener('organizer:page-ready', function () {
     categoryCheckboxes.forEach(function (checkbox) {
         checkbox.addEventListener('change', function () {
             updateCategoryPicker();
+            updatePerformerCountFields();
             showRelevantGenres();
         });
     });
@@ -632,6 +736,7 @@ document.addEventListener('organizer:page-ready', function () {
     eventDate.dispatchEvent(new Event('change'));
     showCompensationFields();
     updateCategoryPicker();
+    updatePerformerCountFields();
     showRelevantGenres();
 
 })();

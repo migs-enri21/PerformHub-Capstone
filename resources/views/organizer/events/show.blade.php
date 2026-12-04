@@ -122,7 +122,14 @@
                         <strong class="event-detail-label d-block mb-1">Required Performer Categories</strong>
                         <span class="text-muted">
                             @foreach($event->categories as $category)
-                                {{ $category->name }}@if(! $loop->last), @endif
+                                @php
+                                    $performerCount = 1;
+
+                                    if ($category->pivot->performers_needed) {
+                                        $performerCount = $category->pivot->performers_needed;
+                                    }
+                                @endphp
+                                {{ $category->name }}: {{ $performerCount }}@if(! $loop->last), @endif
                             @endforeach
                         </span>
                     </div>

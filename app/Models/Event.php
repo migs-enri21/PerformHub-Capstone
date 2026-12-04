@@ -51,7 +51,8 @@ class Event extends Model
 
     public function categories(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class, 'event_category');
+        return $this->belongsToMany(Category::class, 'event_category')
+            ->withPivot('performers_needed');
     }
 
     public function applications()
