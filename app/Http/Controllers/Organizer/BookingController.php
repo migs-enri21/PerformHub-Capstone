@@ -115,8 +115,13 @@ class BookingController extends Controller
     {
         $this->ensureBookingOwner($booking);
         $booking->load('performer.performerProfile');
+        $myConcernReports = $booking->concernReports()
+            ->where('reporter_id', Auth::id())
+            ->with('messages.sender')
+            ->latest()
+            ->get();
 
-        return view('organizer.bookings.show', compact('booking'));
+        return view('organizer.bookings.show', compact('booking', 'myConcernReports'));
     }
 
     public function uploadContract(Request $request, Booking $booking, SignWellService $signWell): RedirectResponse

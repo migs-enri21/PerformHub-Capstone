@@ -11,6 +11,7 @@
     <div>
         <h2 class="fw-bold mb-1">Feature Requests</h2>
         <p class="text-muted mb-0">Review requests for missing categories, genres, event types and specialties.</p>
+        <p class="small text-muted mb-0">Requests still pending after {{ \App\Models\FeatureRequest::AUTO_DECLINE_AFTER_DAYS }} days are automatically declined.</p>
     </div>
     <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
 </div>
@@ -139,7 +140,7 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
     const modalElement = document.getElementById('declineFeatureRequestModal');
     const form = document.getElementById('declineFeatureRequestForm');
     const requestId = document.getElementById('declineFeatureRequestId');
@@ -162,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
             new bootstrap.Modal(modalElement).show();
         }
     @endif
-});
+})();
 </script>
 @endpush
 @endsection

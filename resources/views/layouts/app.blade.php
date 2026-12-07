@@ -47,6 +47,8 @@
             </aside>
             @if(request()->routeIs('organizer.*'))
                 <turbo-frame id="organizer-page-content" class="col-lg-10 p-4 d-block" data-turbo-action="advance">
+            @elseif(request()->routeIs('admin.*'))
+                <turbo-frame id="admin-page-content" class="col-lg-10 p-4 d-block" data-turbo-action="advance">
             @else
                 <main class="col-lg-10 p-4">
             @endif
@@ -75,6 +77,9 @@
                 @endif
                 @yield('content')
             @if(request()->routeIs('organizer.*'))
+                </turbo-frame>
+            @elseif(request()->routeIs('admin.*'))
+                @stack('scripts')
                 </turbo-frame>
             @else
                 </main>
@@ -183,17 +188,52 @@
                 notifyOrganizerPageReady(event.target);
             }
         });
+
+        function updateAdminNavigation() {
+            document.querySelectorAll('[data-admin-navigation]').forEach(function (link) {
+                const paths = link.dataset.adminNavigation.split(',');
+                link.classList.toggle('active', paths.some(function (path) {
+                    return window.location.pathname.startsWith(path);
+                }));
+            });
+        }
+
+        if (document.getElementById('admin-page-content')) {
+            updateAdminNavigation();
+        }
+
+        document.addEventListener('turbo:frame-load', function (event) {
+            if (event.target.id === 'admin-page-content') {
+                updateAdminNavigation();
+                scheduleAlertDismissal(event.target);
+            }
+        });
+
+        document.addEventListener('turbo:frame-missing', function (event) {
+            if (event.target.id !== 'admin-page-content') {
+                return;
+            }
+
+            event.preventDefault();
+            window.location.assign(event.detail.response.url);
+        });
     </script>
     <script src="{{ asset('js/portfolio-autoplay.js') }}"></script>
     <script src="{{ asset('js/ph-select.js') }}?v={{ filemtime(public_path('js/ph-select.js')) }}"></script>
     <script>
-        document.querySelectorAll('.ph-autodismiss-alert').forEach(function (alertEl) {
-            setTimeout(function () {
-                var alert = bootstrap.Alert.getOrCreateInstance(alertEl);
-                alert.close();
-            }, 5000);
-        });
+        function scheduleAlertDismissal(root) {
+            root.querySelectorAll('.ph-autodismiss-alert').forEach(function (alertEl) {
+                setTimeout(function () {
+                    var alert = bootstrap.Alert.getOrCreateInstance(alertEl);
+                    alert.close();
+                }, 5000);
+            });
+        }
+
+        scheduleAlertDismissal(document);
     </script>
-    @stack('scripts')
+    @unless(request()->routeIs('admin.*'))
+        @stack('scripts')
+    @endunless
 </body>
 </html>

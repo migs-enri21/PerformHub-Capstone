@@ -84,6 +84,11 @@ class Booking extends Model
         return $this->hasMany(Review::class);
     }
 
+    public function concernReports(): HasMany
+    {
+        return $this->hasMany(ConcernReport::class);
+    }
+
     public function statusLabel(): string
     {
         switch ($this->status) {

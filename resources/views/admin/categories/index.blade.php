@@ -358,36 +358,38 @@
 
     @push('scripts')
     <script>
-        const createGenreModalElement = document.getElementById('createGenreModal');
+        (function () {
+            const createGenreModalElement = document.getElementById('createGenreModal');
 
-        if (createGenreModalElement && window.bootstrap) {
-            const createGenreModal = new bootstrap.Modal(createGenreModalElement);
-            const tooltipTrigger = createGenreModalElement.querySelector('[data-bs-toggle="tooltip"]');
-            const genreForm = createGenreModalElement.querySelector('form');
-            let modalWasTouched = false;
+            if (createGenreModalElement && window.bootstrap) {
+                const createGenreModal = new bootstrap.Modal(createGenreModalElement);
+                const tooltipTrigger = createGenreModalElement.querySelector('[data-bs-toggle="tooltip"]');
+                const genreForm = createGenreModalElement.querySelector('form');
+                let modalWasTouched = false;
 
-            if (tooltipTrigger) {
-                new bootstrap.Tooltip(tooltipTrigger);
-            }
-
-            genreForm.addEventListener('focusin', () => {
-                modalWasTouched = true;
-            });
-            genreForm.addEventListener('input', () => {
-                modalWasTouched = true;
-            });
-            genreForm.addEventListener('submit', () => {
-                modalWasTouched = true;
-            });
-
-            createGenreModal.show();
-
-            setTimeout(() => {
-                if (!modalWasTouched) {
-                    createGenreModal.hide();
+                if (tooltipTrigger) {
+                    new bootstrap.Tooltip(tooltipTrigger);
                 }
-            }, 6000);
-        }
+
+                genreForm.addEventListener('focusin', () => {
+                    modalWasTouched = true;
+                });
+                genreForm.addEventListener('input', () => {
+                    modalWasTouched = true;
+                });
+                genreForm.addEventListener('submit', () => {
+                    modalWasTouched = true;
+                });
+
+                createGenreModal.show();
+
+                setTimeout(() => {
+                    if (!modalWasTouched) {
+                        createGenreModal.hide();
+                    }
+                }, 6000);
+            }
+        })();
     </script>
     @endpush
 @endif

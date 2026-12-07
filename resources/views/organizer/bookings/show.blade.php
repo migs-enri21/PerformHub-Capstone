@@ -210,4 +210,5 @@
         @endif
     </div>
 </div>
+@include('partials.booking-concern-report', ['booking' => $booking, 'myConcernReports' => $myConcernReports])
 @endsection

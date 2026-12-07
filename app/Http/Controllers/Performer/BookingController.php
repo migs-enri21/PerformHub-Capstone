@@ -57,11 +57,16 @@ class BookingController extends Controller
         Booking::sweepPastBookings();
         $booking->refresh();
         $booking->load('organizer.organizerProfile');
+        $myConcernReports = $booking->concernReports()
+            ->where('reporter_id', Auth::id())
+            ->with('messages.sender')
+            ->latest()
+            ->get();
         $dayConflict = $booking->status === 'pending'
             ? $booking->sameDayConfirmedConflict()
             : null;
 
-        return view('performer.bookings.show', compact('booking', 'dayConflict'));
+        return view('performer.bookings.show', compact('booking', 'dayConflict', 'myConcernReports'));
     }
 
     public function accept(Booking $booking, SignWellService $signWell): RedirectResponse

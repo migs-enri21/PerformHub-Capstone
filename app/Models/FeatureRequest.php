@@ -21,6 +21,8 @@ class FeatureRequest extends Model
 
     public const STATUS_REJECTED = 'rejected';
 
+    public const AUTO_DECLINE_AFTER_DAYS = 4;
+
     protected $fillable = [
         'requester_id',
         'type',

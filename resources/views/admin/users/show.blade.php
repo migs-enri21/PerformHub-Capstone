@@ -286,6 +286,7 @@
 
 @push('scripts')
 <script>
+(function () {
     document.querySelectorAll('[data-bs-toggle-tooltip="tooltip"]').forEach(function (element) {
         new bootstrap.Tooltip(element);
     });
@@ -343,5 +344,6 @@
     document.getElementById('verificationImageZoomReset').addEventListener('click', () => setPreviewZoom(1, true));
     zoomSlider.addEventListener('input', () => setPreviewZoom(Number(zoomSlider.value) / 100));
     window.addEventListener('resize', () => renderPreviewZoom());
+})();
 </script>
 @endpush

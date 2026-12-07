@@ -10,6 +10,14 @@
 	min-height: 320px;
 }
 
+.admin-activity-icon {
+	width: 36px;
+	height: 36px;
+	flex: 0 0 auto;
+	color: #6346ff;
+	background: rgba(99, 70, 255, 0.1);
+}
+
 .admin-user-actions .admin-user-action-btn {
 	min-width: 140px;
 	height: 42px;

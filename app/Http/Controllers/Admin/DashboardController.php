@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Booking;
+use App\Models\ConcernReport;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -29,10 +31,24 @@ class DashboardController extends Controller
             'bookings' => Booking::count(),
             'pending_verifications' => (int) $userCounts->pending_verifications,
             'unread_notifications' => Auth::user()->notifications()->where('is_read', false)->count(),
+            'pending_concerns' => ConcernReport::query()
+                ->where('type', ConcernReport::TYPE_CONCERN)
+                ->where('status', ConcernReport::STATUS_PENDING)
+                ->count(),
+            'unresolved_disputes' => ConcernReport::query()
+                ->where('type', ConcernReport::TYPE_DISPUTE)
+                ->whereIn('status', [ConcernReport::STATUS_PENDING, ConcernReport::STATUS_UNDER_REVIEW])
+                ->count(),
         ];
 
         $recentBookings = Booking::with(['organizer', 'performer'])->latest()->limit(5)->get();
+        $recentActivities = ActivityLog::query()->with('actor')->latest()->limit(5)->get();
+        $recentConcernReports = ConcernReport::query()
+            ->with('reporter')
+            ->latest()
+            ->limit(5)
+            ->get();
 
-        return view('admin.dashboard', compact('stats', 'recentBookings'));
+        return view('admin.dashboard', compact('stats', 'recentBookings', 'recentActivities', 'recentConcernReports'));
     }
 }

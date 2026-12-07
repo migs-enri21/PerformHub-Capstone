@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\ConcernReportController as AdminConcernReportController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventTypeController;
 use App\Http\Controllers\Admin\FeatureRequestController as AdminFeatureRequestController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\Admin\SpecialtyController as AdminSpecialtyController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\OnboardingController;
+use App\Http\Controllers\ConcernReportController;
 use App\Http\Controllers\TalentProfileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
@@ -96,6 +99,8 @@ Route::middleware(['auth', 'role:performer'])->prefix('performer')->name('perfor
     Route::get('/availability', [AvailabilityController::class, 'index'])->name('availability.index');
     Route::get('/bookings', [PerformerBookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [PerformerBookingController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{booking}/reports', [ConcernReportController::class, 'store'])->name('bookings.reports.store');
+    Route::post('/bookings/{booking}/reports/{concernReport}/responses', [ConcernReportController::class, 'reply'])->name('bookings.reports.reply');
     Route::get('/bookings/{booking}/sign-contract', [PerformerBookingController::class, 'signContract'])->name('bookings.sign');
 });
 
@@ -109,6 +114,8 @@ Route::middleware(['auth', 'role:organizer'])->prefix('organizer')->name('organi
     Route::get('/performers', [PerformerSearchController::class, 'index'])->name('performers.index');
     Route::get('/performers/{performer}', [PerformerSearchController::class, 'show'])->name('performers.show');
     Route::get('/bookings/{booking}', [OrganizerBookingController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{booking}/reports', [ConcernReportController::class, 'store'])->name('bookings.reports.store');
+    Route::post('/bookings/{booking}/reports/{concernReport}/responses', [ConcernReportController::class, 'reply'])->name('bookings.reports.reply');
     Route::get('/cancellation-requests', [CancellationRequestController::class, 'index'])->name('cancellation-requests.index');
     Route::get('/events', [OrganizerEventController::class, 'index'])->name('events.index');
     Route::post('/feature-requests', [OrganizerFeatureRequestController::class, 'store'])->name('feature-requests.store');
@@ -146,6 +153,9 @@ Route::middleware(['auth', 'role:organizer'])->prefix('organizer')->name('organi
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/activity', [ActivityLogController::class, 'index'])->name('activity.index');
+    Route::get('/concerns', [AdminConcernReportController::class, 'index'])->name('concerns.index');
+    Route::patch('/concerns/{concernReport}', [AdminConcernReportController::class, 'update'])->name('concerns.update');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::get('/users/all', [AdminUserController::class, 'all'])->name('users.all');
     Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');

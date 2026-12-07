@@ -75,9 +75,13 @@ class NotificationController extends Controller
         abort_unless($notification->user_id === Auth::id(), 403);
         $notification->update(['is_read' => true]);
 
-        return $notification->link
-        ? redirect($notification->link.'?from=notifications')
-        : back();
+        if (! $notification->link) {
+            return back();
+        }
+
+        $separator = str_contains($notification->link, '?') ? '&' : '?';
+
+        return redirect($notification->link.$separator.'from=notifications');
     }
 
     public function markAllRead(): RedirectResponse
